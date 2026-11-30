@@ -7,17 +7,19 @@
 
 #include "include/ht.h"
 
-typedef struct entry_s {
+struct entry_s {
 	int key;
 	size_t count;
-	struct entry_t *next;
-} entry_t;
+	struct entry_s *next;
+};
 
-struct ht {
-	struct entry_t **buckets;
+struct ht_s {
+	struct entry_s **buckets;
 	size_t size;
 	size_t bucket_count;
 };
+
+/* Public Functions -------------------------------------------------------- */
 
 ht_t *ht_create(size_t num_buckets) {
 	if (num_buckets == 0) return NULL;
@@ -36,4 +38,21 @@ ht_t *ht_create(size_t num_buckets) {
 	table->size = 0;
 
 	return table;
+}
+
+void ht_destroy(ht_t *table) {
+	if (table == NULL) return;
+
+	/* free each bucket entry */
+	for (size_t i = 0; i < table->bucket_count; i++) {
+		struct entry_s *bucket = table->buckets[i];
+		while (bucket != NULL) {
+			struct entry_s *next = bucket->next;
+			free(bucket);
+			bucket = next;
+		}
+	}
+
+	free(table->buckets);
+	free(table);
 }

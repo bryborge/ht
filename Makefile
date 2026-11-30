@@ -1,6 +1,6 @@
 CC = gcc
 CFLAGS = -std=c17 -Wall -Wextra -g -I.
-#SANFLAGS = -fsanitize=address,undefined
+SANFLAGS = -fsanitize=address,undefined
 LDFLAGS = -lcmocka
 
 BIN_DIR = bin
@@ -17,8 +17,8 @@ all: $(TARGET)
 test: $(TESTS)
 	@for t in $(TESTS); do ./$$t || exit 1; done
 
-$(BIN_DIR)/%: test/%.c $(OBJ_DIR)/ht.o | $(BIN_DIR)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+$(BIN_DIR)/test_%: test/test_%.c $(SRC_DIR)/ht.c | $(BIN_DIR)
+	$(CC) $(CFLAGS) $(SANFLAGS) $^ -o $@ $(LDFLAGS)
 
 $(TARGET): $(OBJ_DIR)/tablestats.o $(OBJ_DIR)/ht.o | $(BIN_DIR)
 	$(CC) $(CFLAGS) -o $@ $^
